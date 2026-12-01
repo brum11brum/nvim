@@ -4,8 +4,23 @@ return {
     config = function()
       local format_augroup = vim.api.nvim_create_augroup("UserLspFormatBuffer", { clear = false })
 
+      -- Fleet offline bundle installs linux binaries to /opt/nvim-lsp/bin
+      local lsp_bin = vim.env.NVIM_LSP_BIN or "/opt/nvim-lsp/bin"
+
+      ---@param name string executable name
+      ---@return string[]
+      local function lsp_cmd(name, ...)
+        local bundled = lsp_bin .. "/" .. name
+        local exe = bundled
+        if vim.fn.executable(bundled) ~= 1 and vim.fn.executable(name) == 1 then
+          exe = name
+        end
+        return vim.list_extend({ exe }, { ... })
+      end
+
       -- Configure lua_ls
       vim.lsp.config("lua_ls", {
+        cmd = lsp_cmd("lua-language-server"),
         settings = {
           Lua = {
             runtime = { version = "LuaJIT" },
@@ -18,8 +33,34 @@ return {
         },
       })
 
+      -- Configure gopls
+      vim.lsp.config("gopls", {
+        cmd = lsp_cmd("gopls"),
+        root_markers = { "go.work", "go.mod", ".git" },
+      })
+
+      -- Configure clangd
+      vim.lsp.config("clangd", {
+        cmd = lsp_cmd("clangd"),
+        root_markers = { ".clangd", "compile_commands.json", "compile_flags.txt", ".git" },
+      })
+
+      -- Configure ruff
+      vim.lsp.config("ruff", {
+        cmd = lsp_cmd("ruff", "server"),
+        filetypes = { "python" },
+        root_markers = { "pyproject.toml", "ruff.toml", ".git" },
+      })
+
+      -- Configure bash
+      vim.lsp.config("bashls", {
+        cmd = lsp_cmd("bash-language-server", "start"),
+        filetypes = { "sh", "bash" },
+        root_markers = { ".git" },
+      })
+
       -- Enable the server
-      vim.lsp.enable("lua_ls")
+      vim.lsp.enable({ "lua_ls", "gopls", "clangd", "ruff", "bashls" })
 
       -- Code suggested from somewhere else
       ---@param client vim.lsp.Client
