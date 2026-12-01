@@ -4,7 +4,6 @@ return {
     branch = "main",
     build = ":TSUpdate",
     config = function()
-      -- 1. Install missing parsers automatically on fresh setups (no-op if already installed)
       require("nvim-treesitter").install({
         "c",
         "lua",
@@ -15,16 +14,39 @@ return {
         "markdown_inline",
       })
 
-      -- 2. Enable native Tree-sitter highlighting with a 100 KB file-size guard
+      ---@param buf integer
+      local function treesitter_attach(buf)
+        local max_filesize = 100 * 1024
+        local ok, stats = pcall(vim.uv.fs_stat, vim.api.nvim_buf_get_name(buf))
+        if ok and stats and stats.size > max_filesize then
+          return
+        end
+
+        local ft = vim.bo[buf].filetype
+        local lang = vim.treesitter.language.get_lang(ft)
+        if not lang or not vim.treesitter.language.add(lang) then
+          return
+        end
+
+        pcall(vim.treesitter.start, buf, lang)
+
+        local winid = vim.fn.bufwinid(buf)
+        if winid ~= -1 then
+          vim.wo[winid].foldexpr = "v:lua.vim.treesitter.foldexpr()"
+          vim.wo[winid].foldmethod = "expr"
+          vim.wo[winid].foldcolumn = "0"
+          vim.wo[winid].foldtext = ""
+          vim.wo[winid].foldlevel = 99
+          vim.wo[winid].foldnestmax = 4
+        end
+
+        if vim.treesitter.query.get(lang, "indents") ~= nil then
+          vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        end
+      end
       vim.api.nvim_create_autocmd("FileType", {
         callback = function(args)
-          local max_filesize = 100 * 1024 -- 100 KB
-          local ok, stats = pcall(vim.uv.fs_stat, vim.api.nvim_buf_get_name(args.buf))
-          if ok and stats and stats.size > max_filesize then
-            return
-          end
-
-          pcall(vim.treesitter.start, args.buf)
+          treesitter_attach(args.buf)
         end,
       })
     end,
