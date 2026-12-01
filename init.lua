@@ -3,6 +3,15 @@ require("config.lazy")
 vim.keymap.set("n", "<space><space>x", "<cmd>source %<CR>")
 vim.keymap.set("n", "<space>x", ":.lua<CR>")
 vim.keymap.set("v", "<space>x", ":lua<CR>")
+vim.keymap.set("t", "<C-q>", [[<C-\><C-n>]], { desc = "Exit terminal input" })
+
+-- small terminal at the bottom
+local job_id = 0
+vim.keymap.set("n", "<space>st", function()
+  vim.cmd("botright 15split | terminal")
+  job_id = vim.bo.channel
+  vim.cmd.startinsert()
+end, { desc = "Open small terminal window at the bottom" })
 
 vim.opt.shiftwidth = 4
 vim.opt.clipboard = "unnamedplus"
