@@ -2,6 +2,8 @@ return {
   {
     "neovim/nvim-lspconfig",
     config = function()
+      local format_augroup = vim.api.nvim_create_augroup("UserLspFormatBuffer", { clear = false })
+
       -- Configure lua_ls
       vim.lsp.config("lua_ls", {
         settings = {
@@ -49,7 +51,7 @@ return {
         -- This line is original, but was at the bottom after if not client then return
         if client:supports_method("textDocument/formatting", bufnr) then
           vim.api.nvim_create_autocmd("BufWritePre", {
-            group = vim.api.nvim_create_augroup("UserLspFormatBuffer", { clear = true }),
+            group = format_augroup,
             buffer = bufnr,
             callback = function()
               vim.lsp.buf.format({ bufnr = bufnr, id = client.id, async = false })
