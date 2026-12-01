@@ -46,7 +46,7 @@ local live_multigrep = function(opts)
 end
 
 M.setup = function()
-  vim.keymap.set("n", "<leader>fm", live_multigrep)
+  vim.keymap.set("n", "<leader>fm", live_multigrep, { desc = "Multi grep" })
 end
 
 return M

@@ -1,8 +1,8 @@
 require("config.lazy")
 
-vim.keymap.set("n", "<space><space>x", "<cmd>source %<CR>")
-vim.keymap.set("n", "<space>x", ":.lua<CR>")
-vim.keymap.set("v", "<space>x", ":lua<CR>")
+vim.keymap.set("n", "<space><space>x", "<cmd>source %<CR>", { desc = "Source file" })
+vim.keymap.set("n", "<space>x", ":.lua<CR>", { desc = "Source line (lua)" })
+vim.keymap.set("v", "<space>x", ":lua<CR>", { desc = "Source selection (lua)" })
 vim.keymap.set("t", "<C-q>", [[<C-\><C-n>]], { desc = "Exit terminal input" })
 
 -- small terminal at the bottom
