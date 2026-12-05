@@ -1,9 +1,16 @@
 require("config.lazy")
 
+
+-- Keymaps
+
+-- execute code keymaps
 vim.keymap.set("n", "<space><space>x", "<cmd>source %<CR>", { desc = "Source file" })
 vim.keymap.set("n", "<space>x", ":.lua<CR>", { desc = "Source line (lua)" })
 vim.keymap.set("v", "<space>x", ":lua<CR>", { desc = "Source selection (lua)" })
-vim.keymap.set("t", "<C-q>", [[<C-\><C-n>]], { desc = "Exit terminal input" })
+
+-- terminal keymaps
+vim.keymap.set("t", "<C-q>", [[<C-\><C-n>]], { desc = "Terminal: normal mode in window" })
+require("config.terminal").setup()
 
 -- small terminal at the bottom
 local job_id = 0
@@ -13,6 +20,13 @@ vim.keymap.set("n", "<space>st", function()
   vim.cmd.startinsert()
 end, { desc = "Open small terminal window at the bottom" })
 
+-- Folding: default to Treesitter, keep all folds open when opening files
+vim.opt.foldmethod = "expr"
+vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+vim.opt.foldlevel = 99
+vim.opt.foldlevelstart = 99
+
+-- other options
 vim.opt.shiftwidth = 4
 vim.opt.clipboard = "unnamedplus"
 

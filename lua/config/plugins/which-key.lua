@@ -9,7 +9,9 @@ return {
         mappings = vim.g.have_nerd_font,
       },
       spec = {
-        { "<leader>f", group = "Find" },
+        { "<leader>s", group = "Search (Telescope)" },
+        { "<leader>t", group = "Terminal" },
+        { "<leader>l", group = "List (quickfix)" },
         { "<leader>x", group = "Config / debug" },
         { "gr",        group = "LSP (gr...)" },
         { "[",         group = "Previous" },

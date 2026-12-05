@@ -5,13 +5,23 @@ return {
     build = ":TSUpdate",
     config = function()
       require("nvim-treesitter").install({
+        "bash",
         "c",
+        "cpp",
+        "go",
+        "gomod",
+        "gosum",
+        "json",
         "lua",
-        "vim",
-        "vimdoc",
-        "query",
+        "luadoc",
         "markdown",
         "markdown_inline",
+        "python",
+        "query",
+        "toml",
+        "vim",
+        "vimdoc",
+        "yaml"
       })
 
       ---@param buf integer
@@ -44,6 +54,7 @@ return {
           vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
         end
       end
+
       vim.api.nvim_create_autocmd("FileType", {
         callback = function(args)
           treesitter_attach(args.buf)
