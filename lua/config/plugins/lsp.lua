@@ -129,7 +129,7 @@ return {
         end
 
         -- Prevent Ruff from hijacking hover (K) so Pyright always shows type docs
-        if client.name == "furr" then
+        if client.name == "ruff" then
           client.server_capabilities.hoverProvider = false
         end
 
