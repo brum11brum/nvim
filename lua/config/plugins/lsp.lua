@@ -3,7 +3,6 @@ return {
     "neovim/nvim-lspconfig",
     dependencies = { "saghen/blink.cmp" },
     config = function()
-      local format_augroup = vim.api.nvim_create_augroup("UserLspFormatBuffer", { clear = false })
       local highlight_augroup = vim.api.nvim_create_augroup("UserLspHighlight", { clear = false })
 
       -- Fleet offline bundle installs linux binaries to /opt/nvim-lsp/bin
@@ -42,9 +41,12 @@ return {
         settings = {
           Lua = {
             runtime = { version = "LuaJIT" },
-            diagnostics = { globals = { "vim" } },
+            -- line needed only with vim.api.nvim_get_runtime_file below which is now commented out
+            -- diagnostics = { globals = { "vim" } },
             workspace = {
-              library = vim.api.nvim_get_runtime_file("", true),
+              -- changed due to to much memory loaded - clean up after a while
+              -- library = vim.api.nvim_get_runtime_file("", true),
+              library = { vim.env.VIMRUNTIME },
               checkThirdParty = false,
             },
           },
@@ -109,18 +111,6 @@ return {
       -- Enable the server
       vim.lsp.enable({ "lua_ls", "gopls", "clangd", "ruff", "pyright", "bashls" })
 
-      -- Global Quickfix keymaps
-      vim.keymap.set("n", "<leader>lq", function()
-        if #vim.fn.getqflist() == 0 then
-          vim.notify("Quickfix list is empty", vim.log.levels.INFO)
-          return
-        end
-        vim.cmd("botright copen")
-      end, { desc = "Quickfix: open list" })
-      vim.keymap.set("n", "<leader>lc", "<cmd>cclose<CR>", { desc = "Quickfix: close list" })
-      vim.keymap.set("n", "]q", "<cmd>cnext<CR>", { desc = "Quickfix: next item" })
-      vim.keymap.set("n", "[q", "<cmd>cprevious<CR>", { desc = "Quickfix: previous item" })
-
       ---@param client vim.lsp.Client
       ---@param bufnr integer
       local function on_attach(client, bufnr)
@@ -153,38 +143,17 @@ return {
           })
         end, "LSP: goto definition (first match)")
 
-        -- Navigation (vim-style; core may use grd / grr - these stay familiar)
-        map("n", "gD", vim.lsp.buf.declaration, "LSP: goto declaration")
-        map("n", "grr", vim.lsp.buf.references, "LSP: references")
-        map("n", "gI", vim.lsp.buf.implementation, "LSP: implementation")
-        map("n", "K", vim.lsp.buf.hover, "LSP: hover")
-
-        -- Jump straight to a variable's struct/class type definition
-        map("n", "gy", vim.lsp.buf.type_definition, "LSP: goto type definition")
-
-        -- Code outline (current file) & project-wide symbol search
-        map("n", "gO", vim.lsp.buf.document_symbol, "LSP: document symbols")
-        map("n", "<leader>ws", vim.lsp.buf.workspace_symbol, "LSP: workspace symbols")
+        -- Navigation
+        map("n", "grd", vim.lsp.buf.declaration, "LSP: goto declaration")
+        map("n", "<leader>lw", vim.lsp.buf.workspace_symbol, "LSP: workspace symbols")
 
         -- Call hierarchy (see who calls this function, or what it calls)
-        map("n", "<leader>ci", vim.lsp.buf.incoming_calls, "LSP: incoming calls")
-        map("n", "<leader>co", vim.lsp.buf.outgoing_calls, "LSP: outgoing calls")
+        map("n", "<leader>lci", vim.lsp.buf.incoming_calls, "LSP: incoming calls")
+        map("n", "<leader>lco", vim.lsp.buf.outgoing_calls, "LSP: outgoing calls")
 
-        -- Edits (skip any line that already mathces your :map for this buffer)
-        map("n", "grn", vim.lsp.buf.rename, "LSP: rename")
-        map({ "n", "x" }, "gra", vim.lsp.buf.code_action, "LSP: code action")
-
-        -- Diagnostics (no extra plugin)
-        map("n", "]d", function()
-          vim.diagnostic.jump({ count = 1, float = false })
-        end, "LSP: next diagnostic")
-        map("n", "[d", function()
-          vim.diagnostic.jump({ count = -1, float = false })
-        end, "LSP: previous diagnostic")
-
-        -- Toggle inline type & parameter hints (<leader>ih)
+        -- Toggle inline type & parameter hints (<leader>lh)
         if client:supports_method("textDocument/inlayHint", bufnr) then
-          map("n", "<leader>ih", function()
+          map("n", "<leader>lh", function()
             vim.lsp.inlay_hint.enable(
               not vim.lsp.inlay_hint.is_enabled({ bufnr = bufnr }),
               { bufnr = bufnr }
@@ -192,7 +161,7 @@ return {
           end, "LSP: toggle inlay hints")
         end
 
-        -- Highlight all occurences of the symbol under cursor when pausing
+        -- Highlight all occurrences of the symbol under cursor when pausing
         if client:supports_method("textDocument/documentHighlight", bufnr) then
           vim.api.nvim_clear_autocmds({ group = highlight_augroup, buffer = bufnr })
           vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
@@ -207,19 +176,17 @@ return {
           })
         end
 
-        -- This line is original, but was at the bottom after if not client then return
-        if client:supports_method("textDocument/formatting", bufnr) then
-          vim.api.nvim_create_autocmd("BufWritePre", {
-            group = format_augroup,
-            buffer = bufnr,
-            callback = function()
-              vim.lsp.buf.format({ bufnr = bufnr, id = client.id, async = false })
-            end,
-          })
+        -- Format buffer or visual selection on keybind
+        if client:supports_method("textDocument/formatting", bufnr)
+            or client:supports_method("textDocument/rangeFormatting", bufnr)
+        then
+          map({ "n", "x" }, "<leader>lf", function()
+            vim.lsp.buf.format({ bufnr = bufnr, async = true })
+          end, "LSP: format")
         end
       end
 
-      -- Format on write when an LSP attaches
+      -- Run on_attach setup when an LSP attaches
       vim.api.nvim_create_autocmd("LspAttach", {
         group = vim.api.nvim_create_augroup("UserLsp", { clear = true }),
         callback = function(args)

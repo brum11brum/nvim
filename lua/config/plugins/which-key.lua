@@ -11,8 +11,9 @@ return {
       spec = {
         { "<leader>s", group = "Search (Telescope)" },
         { "<leader>t", group = "Terminal" },
-        { "<leader>l", group = "List (quickfix)" },
-        { "<leader>x", group = "Config / debug" },
+        { "<leader>l", group = "LSP" },
+        { "<leader>lc", group = "Calls" },
+        { "<leader><space>", group = "Run" },
         { "gr",        group = "LSP (gr...)" },
         { "[",         group = "Previous" },
         { "]",         group = "Next" },
