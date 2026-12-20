@@ -28,15 +28,31 @@ vim.opt.shiftwidth = 4
 vim.opt.expandtab = true
 vim.opt.clipboard = "unnamedplus"
 vim.opt.updatetime = 250
+vim.opt.ignorecase = true
+vim.opt.smartcase = true
+vim.opt.scrolloff = 8
+vim.opt.splitright = true
+vim.opt.splitbelow = true
 
--- diagnostic appear on line with cursor
+-- undo and excluding sensitive files from it
+vim.opt.undofile = true
+vim.api.nvim_create_autocmd({ "BufReadPre", "BufNewFile" }, {
+  group = vim.api.nvim_create_augroup("user-sensitive", { clear = true }),
+  pattern = { "*.env", ".env.*", "*secret*", "*credential*", "/dev/shm/*" },
+  callback = function()
+    vim.opt_local.undofile = false
+    vim.opt_local.swapfile = false
+  end,
+})
+
+-- diagnostics appear on line with cursor
 vim.diagnostic.config({ virtual_text = { current_line = true } })
 
 -- Highlight when yanking text
 -- Try it with `yap` in normal mode
 vim.api.nvim_create_autocmd('TextYankPost', {
   desc = 'Highlight when yanking text',
-  group = vim.api.nvim_create_augroup('kickstart-highlight-tank', { clear = true }),
+  group = vim.api.nvim_create_augroup('user-highlight-yank', { clear = true }),
   callback = function()
     vim.hl.hl_op()
   end,
