@@ -1,3 +1,4 @@
+---@diagnostic disable: assign-type-mismatch
 vim.opt.filetype = 'marcin'
 local set = vim.opt_local
 
