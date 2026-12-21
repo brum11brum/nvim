@@ -56,6 +56,7 @@ return {
       end
 
       vim.api.nvim_create_autocmd("FileType", {
+        group = vim.api.nvim_create_augroup("user-treesitter", { clear = true }),
         callback = function(args)
           treesitter_attach(args.buf)
         end,

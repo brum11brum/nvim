@@ -41,10 +41,8 @@ return {
         settings = {
           Lua = {
             runtime = { version = "LuaJIT" },
-            -- line needed only with vim.api.nvim_get_runtime_file below which is now commented out
-            -- diagnostics = { globals = { "vim" } },
             workspace = {
-              -- changed due to to much memory loaded - clean up after a while
+              -- changed due to too much memory loaded - clean up after a while
               -- library = vim.api.nvim_get_runtime_file("", true),
               library = { vim.env.VIMRUNTIME },
               checkThirdParty = false,
@@ -194,7 +192,6 @@ return {
           if not client then
             return
           end
-          -- added
           on_attach(client, args.buf)
         end,
       })

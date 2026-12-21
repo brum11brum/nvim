@@ -27,7 +27,7 @@ vim.opt.signcolumn = "yes"
 -- Setup lazy.nvim
 require("lazy").setup({
   spec = {
-    { "folke/tokyonight.nvim",  config = function() vim.cmd.colorscheme "tokyonight" end },
+    { "folke/tokyonight.nvim", priority = 1000, config = function() vim.cmd.colorscheme "tokyonight" end },
     -- import your plugins
     { import = "config.plugins" },
   },
