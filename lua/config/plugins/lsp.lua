@@ -62,7 +62,7 @@ return {
 
       -- Configure clangd
       vim.lsp.config("clangd", {
-        cmd = lsp_cmd("clangd"),
+        cmd = lsp_cmd("clangd", "--log=error"),
         root_markers = { ".clangd", "compile_commands.json", "compile_flags.txt", ".git" },
       })
 
