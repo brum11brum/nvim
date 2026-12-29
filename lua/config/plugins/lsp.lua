@@ -58,7 +58,6 @@ return {
       -- Configure gopls
       vim.lsp.config("gopls", {
         cmd = lsp_cmd("gopls"),
-        root_markers = { "go.work", "go.mod", ".git" },
       })
 
       -- Configure clangd
