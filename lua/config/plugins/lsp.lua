@@ -5,8 +5,12 @@ return {
     config = function()
       local highlight_augroup = vim.api.nvim_create_augroup("UserLspHighlight", { clear = false })
 
-      -- Fleet offline bundle installs linux binaries to /opt/nvim-lsp/bin
-      local lsp_bin = vim.env.NVIM_LSP_BIN or "/opt/nvim-lsp/bin"
+      -- LSP install root; override with NVIM_LSP_BIN
+      local default_bin = "/opt/nvim-lsp/bin"
+      if vim.fn.has("win32") == 1 then
+        default_bin = (vim.env.LOCALAPPDATA or "") .. "/nvim-lsp/bin"
+      end
+      local lsp_bin = vim.fs.normalize(vim.env.NVIM_LSP_BIN or default_bin)
 
       ---@param name string executable name
       ---@return string[]
