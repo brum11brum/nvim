@@ -4,6 +4,10 @@ return {
     branch = "main",
     build = ":TSUpdate",
     config = function()
+      vim.g.python_indent = {
+        open_paren = "shiftwidth()",
+        closed_paren_align_last_line = false,
+      }
       require("nvim-treesitter").install({
         "bash",
         "c",
@@ -50,7 +54,8 @@ return {
           vim.wo[winid].foldnestmax = 4
         end
 
-        if vim.treesitter.query.get(lang, "indents") ~= nil then
+        -- Python: treesitter indent breaks on unfinished code, keep Neovim's own
+        if lang ~= "python" and vim.treesitter.query.get(lang, "indents") ~= nil then
           vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
         end
       end
