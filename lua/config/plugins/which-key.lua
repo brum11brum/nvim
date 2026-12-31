@@ -11,6 +11,7 @@ return {
       spec = {
         { "<leader>s", group = "Search (Telescope)" },
         { "<leader>t", group = "Terminal" },
+        { "<leader>u", group = "UI toggles" },
         { "<leader>l", group = "LSP" },
         { "<leader>lc", group = "Calls" },
         { "<leader><space>", group = "Run" },
