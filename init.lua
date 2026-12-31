@@ -48,6 +48,16 @@ vim.api.nvim_create_autocmd({ "BufReadPre", "BufNewFile" }, {
 -- diagnostics appear on line with cursor
 vim.diagnostic.config({ virtual_text = { current_line = true } })
 
+-- Line legth guide; filetypes set vim.b.line_limit in after/ftplugin
+vim.keymap.set("n", "<leader>uc", function()
+  local wo = vim.wo[0][0] -- current window, current buffer only
+  if wo.colorcolumn ~= "" then
+    wo.colorcolumn = ""
+  else
+    wo.colorcolumn = tostring((vim.b.line_limit or 80) + 1)
+  end
+end, { desc = "Line length guide: toggle" })
+
 -- Highlight when yanking text
 -- Try it with `yap` in normal mode
 vim.api.nvim_create_autocmd('TextYankPost', {
