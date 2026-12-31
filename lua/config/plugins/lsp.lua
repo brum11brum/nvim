@@ -178,13 +178,11 @@ return {
         end
 
         -- Format buffer or visual selection on keybind
-        if client:supports_method("textDocument/formatting", bufnr)
-            or client:supports_method("textDocument/rangeFormatting", bufnr)
-        then
-          map({ "n", "x" }, "<leader>lf", function()
-            vim.lsp.buf.format({ bufnr = bufnr, async = true })
-          end, "LSP: format")
-        end
+        -- Mapped unconditionally: ruff registers formatting dynamically,
+        -- after LspAttach, so a supports_method() check here is too early.
+        map({ "n", "x" }, "<leader>lf", function()
+          vim.lsp.buf.format({ bufnr = bufnr, async = true })
+        end, "LSP: format")
       end
 
       -- Run on_attach setup when an LSP attaches
